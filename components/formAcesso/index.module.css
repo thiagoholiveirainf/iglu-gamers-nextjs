@@ -1,0 +1,15 @@
+.caixa {
+    max-width: 520px;
+    box-sizing: border-box;
+}
+
+.alternativa {
+    font-family: "Roboto", sans-serif;
+    color: #191f63;
+    margin-top: 1.5em;
+}
+
+.alternativa a {
+    color: #0b7562;
+    font-weight: bold;
+}

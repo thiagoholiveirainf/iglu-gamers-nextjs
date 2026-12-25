@@ -3,6 +3,7 @@ import logo from "../../public/images/logo.svg";
 import iconContato from "../../public/images/icon-contato.svg";
 import Image from "next/image";
 import Link from "next/link";
+import MenuUsuario from "../menuUsuario";
 
 export default function Header({active}) {
     return (
@@ -32,6 +33,8 @@ export default function Header({active}) {
                         </li>
                     </ul>
                 </nav>
+
+                <MenuUsuario/>
 
                 <Link href="/contato/" className={headerStyles.botaoContato}>
                     <Image src={iconContato} alt=""/>

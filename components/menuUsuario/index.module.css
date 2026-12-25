@@ -1,0 +1,40 @@
+.menu {
+    display: flex;
+    align-items: center;
+    gap: 1.2em;
+    margin-right: 1.5em;
+    font-family: "Open Sans", sans-serif;
+    white-space: nowrap;
+}
+
+.carregando {
+    visibility: hidden;
+}
+
+.nome {
+    max-width: 180px;
+    line-height: 1.5;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.item {
+    background: none;
+    border: none;
+    padding: 0.5em 0;
+    color: #FFFFFF;
+    font: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.item:hover {
+    color: #16a085;
+}
+
+@media (max-width: 800px) {
+    .menu {
+        margin: 2em 0 0;
+    }
+}

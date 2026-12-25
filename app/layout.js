@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "../components/layout/reset.css";
 import gerarMetadata from "../components/seo";
+import SessaoProvider from "../components/sessao";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -21,7 +22,9 @@ export const viewport = {
 export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable}`}>
-      <body>{children}</body>
+      <body>
+        <SessaoProvider>{children}</SessaoProvider>
+      </body>
     </html>
   );
 }
