@@ -1,5 +1,5 @@
 import * as noticiaStyles from "./index.module.css";
-import iconSeta from '../../images/icon-seta-dark.svg';
+import iconSeta from '../../public/images/icon-seta-dark.svg';
 import Image from "next/image";
 import Link from "next/link";
 

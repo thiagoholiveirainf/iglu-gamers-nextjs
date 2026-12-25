@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import * as styles from "./index.module.css";
-import logo from "../../images/logo.svg";
+import logo from "../../public/images/logo.svg";
 
 export default function NaoEncontrada() {
     return (

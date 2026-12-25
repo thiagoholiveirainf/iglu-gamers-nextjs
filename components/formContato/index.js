@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Image from "next/image";
 import * as styles from "./index.module.css";
-import iconContato from "../../images/icon-contato.svg";
+import iconContato from "../../public/images/icon-contato.svg";
 
 const ASSUNTOS = [
     "Sugestão de pauta",

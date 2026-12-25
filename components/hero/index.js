@@ -1,6 +1,6 @@
 import Image from "next/image";
 import * as heroStyles from "./index.module.css";
-import heroImage from '../../images/hero.webp';
+import heroImage from '../../public/images/hero.webp';
 
 export default function Hero() {
     return (

@@ -3,8 +3,48 @@ slug: benchmark-proton-vs-windows
 title: Novo benchmark mostra Proton quase empatando com o Windows
 excerpt: Testes independentes apontam diferença de desempenho inferior a 3% em média.
 date: "2026-12-10"
-card: /benchmark-proton-vs-windows--card.webp
+card: /images/noticias/benchmark-proton-vs-windows--card.webp
 card_alt: Tela de computador exibindo código de programação
 ---
 
 Um estudo independente comparou dezenas de jogos rodando via Proton e no Windows, encontrando uma diferença média de desempenho inferior a 3%.
+
+O resultado reforça uma percepção que já circulava entre os jogadores: para a maior parte do catálogo, trocar de sistema operacional deixou de significar abrir mão de quadros por segundo.
+
+## Como a comparação foi feita
+
+Para que um teste desse tipo seja justo, a regra principal é mudar apenas uma variável. Os jogos foram executados no mesmo computador, com as mesmas configurações gráficas e a mesma resolução. A única diferença entre uma rodada e outra era o sistema operacional.
+
+Cada cena foi repetida várias vezes, para reduzir o efeito de processos em segundo plano e de variações de temperatura. Além da média de quadros por segundo, a análise observou:
+
+- **Quadros mais lentos:** mostram as quedas bruscas que a média costuma esconder.
+- **Tempo de quadro:** indica se a animação é fluida ou se apresenta engasgos.
+- **Primeira execução:** revela o impacto da compilação de shaders.
+
+## De onde vem a diferença
+
+O Proton não é um emulador. Ele combina o Wine, que traduz as chamadas do Windows para o Linux, com projetos como o DXVK e o VKD3D-Proton, que convertem os comandos do Direct3D para a API gráfica Vulkan.
+
+Essa tradução tem um custo, mas ele é pequeno. Em jogos limitados pela placa de vídeo, a conversão ocupa uma parcela mínima do tempo de cada quadro. O impacto aparece mais em títulos que dependem muito do processador, como simuladores e jogos de estratégia com centenas de unidades na tela.
+
+Em alguns casos, o Linux chega a levar vantagem. Isso pode acontecer quando a versão em Vulkan aproveita melhor o hardware do que a implementação original do jogo.
+
+## O papel dos shaders
+
+Quem joga no PC conhece o problema: ao entrar em uma área nova, a imagem trava por um instante. Muitas vezes, a causa é a compilação de shaders, pequenos programas que a placa de vídeo usa para desenhar luzes, sombras e materiais.
+
+No Linux, a Steam pode baixar shaders já preparados antes de o jogo abrir. O download inicial fica um pouco maior, mas a primeira partida tende a ser mais estável.
+
+## O que os números não mostram
+
+Uma média próxima não significa que todos os jogos se comportam da mesma forma. Alguns títulos competitivos continuam inacessíveis no Linux porque seus sistemas antitrapaça não foram habilitados para o Proton. Nesses casos, o problema não é de desempenho: o jogo simplesmente não permite entrar na partida.
+
+Recursos muito recentes, como novas técnicas de ray tracing e de geração de quadros, também podem demorar um pouco mais para chegar com o mesmo nível de polimento.
+
+![Processador instalado no soquete de uma placa-mãe](/images/noticias/benchmark-proton-vs-windows--extra.webp "Usar o mesmo hardware nos dois sistemas é essencial para uma comparação justa. Foto: Deborah Lee Soltesz (CC0)")
+
+## Vale a pena migrar?
+
+Para quem joga principalmente títulos para um jogador, a resposta tende a ser positiva. Antes de decidir, consulte a compatibilidade dos seus jogos favoritos no ProtonDB, site em que a própria comunidade relata o que funciona e quais ajustes são necessários.
+
+Uma boa estratégia é instalar o Linux em um segundo disco e testar com calma. Assim, você compara os dois sistemas no seu próprio computador, que é o benchmark que realmente importa.
