@@ -1,7 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
-import { useRouter } from "next/navigation";
+import { Suspense, useId, useState } from "react";
+import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useSessao } from "../sessao";
 import * as styles from "../formContato/index.module.css";
 import * as acessoStyles from "./index.module.css";
@@ -30,9 +31,34 @@ export function validarEmail(email) {
     return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? undefined : "Informe um e-mail válido.";
 }
 
+// Página de onde a pessoa veio, em ?voltar=. Só aceita endereços do próprio site.
+function getDestino() {
+    const voltar = new URLSearchParams(window.location.search).get("voltar") ?? "/";
+    const { origin } = window.location;
+
+    if (!URL.canParse(voltar, origin)) {
+        return "/";
+    }
+
+    const url = new URL(voltar, origin);
+    return url.origin === origin ? url.pathname + url.hash : "/";
+}
+
+// Leva o ?voltar= junto ao trocar entre login e cadastro.
+function LinkComVoltar({ href, children }) {
+    const voltar = useSearchParams().get("voltar");
+
+    return (
+        <Link href={voltar ? `${href}?voltar=${encodeURIComponent(voltar)}` : href}>
+            {children}
+        </Link>
+    );
+}
+
 // campos: [{ nome, rotulo, ...atributos do input }]
 // validar: recebe os valores e devolve { campo: mensagem ou undefined }
-export default function FormAcesso({ titulo, campos, validar, onEnviar, textoBotao, textoEnviando, children }) {
+// alternativa: { pergunta, href, rotulo } do link para o outro formulário
+export default function FormAcesso({ titulo, campos, validar, onEnviar, textoBotao, textoEnviando, alternativa }) {
     const valoresIniciais = Object.fromEntries(campos.map(({ nome }) => [nome, ""]));
 
     const { usuario, sair } = useSessao();
@@ -66,7 +92,7 @@ export default function FormAcesso({ titulo, campos, validar, onEnviar, textoBot
             await onEnviar({ ...valores, email: valores.email.trim() });
             // O Next.js preserva o estado da página ao navegar: não deixa a senha guardada.
             setValores(valoresIniciais);
-            router.push("/");
+            router.push(getDestino());
         } catch (erro) {
             const { campo, mensagem } = ERROS_DO_FIREBASE[erro.code] ?? { mensagem: FALHA_GENERICA };
 
@@ -141,7 +167,12 @@ export default function FormAcesso({ titulo, campos, validar, onEnviar, textoBot
                         {enviando ? textoEnviando : textoBotao}
                     </button>
 
-                    <p className={acessoStyles.alternativa}>{children}</p>
+                    <p className={acessoStyles.alternativa}>
+                        {alternativa.pergunta}{" "}
+                        <Suspense fallback={<Link href={alternativa.href}>{alternativa.rotulo}</Link>}>
+                            <LinkComVoltar href={alternativa.href}>{alternativa.rotulo}</LinkComVoltar>
+                        </Suspense>
+                    </p>
                 </form>
             )}
         </section>

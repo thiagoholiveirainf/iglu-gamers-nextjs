@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import FormAcesso, { validarEmail } from "../formAcesso";
 import { useSessao } from "../sessao";
 
@@ -27,8 +26,7 @@ export default function FormLogin() {
             onEnviar={entrar}
             textoBotao="Entrar"
             textoEnviando="Entrando..."
-        >
-            Ainda não tem conta? <Link href="/cadastro/">Cadastre-se</Link>
-        </FormAcesso>
+            alternativa={{ pergunta: "Ainda não tem conta?", href: "/cadastro/", rotulo: "Cadastre-se" }}
+        />
     );
 }

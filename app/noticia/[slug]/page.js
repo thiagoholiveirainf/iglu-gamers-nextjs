@@ -4,6 +4,7 @@ import Layout from "../../../components/layout";
 import Header from "../../../components/header";
 import Footer from "../../../components/footer";
 import NoticiaCompleta, { NoticiaCarregando } from "../../../components/noticiaCompleta";
+import Comentarios from "../../../components/comentarios";
 import gerarMetadata from "../../../components/seo";
 import { getNoticiaPorSlug, getNoticias } from "../../../lib/noticias";
 
@@ -41,7 +42,12 @@ async function ConteudoDaNoticia({ params }) {
         notFound();
     }
 
-    return <NoticiaCompleta noticia={noticia}/>;
+    return (
+        <>
+            <NoticiaCompleta noticia={noticia}/>
+            <Comentarios key={slug} noticiaId={slug}/>
+        </>
+    );
 }
 
 export default function NoticiaPage({ params }) {
