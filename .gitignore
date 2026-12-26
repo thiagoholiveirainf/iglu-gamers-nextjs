@@ -1,7 +1,7 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Saiba mais sobre como ignorar arquivos em https://help.github.com/articles/ignoring-files/
 /.idea
 
-# dependencies
+# dependências
 /node_modules
 /.pnp
 .pnp.*
@@ -11,27 +11,27 @@
 !.yarn/releases
 !.yarn/versions
 
-# testing
+# testes
 /coverage
 
 # next.js
 /.next/
 /out/
 
-# production
+# produção
 /build
 
-# misc
+# diversos
 .DS_Store
 *.pem
 
-# debug
+# depuração
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
 .pnpm-debug.log*
 
-# env files (can opt-in for committing if needed)
+# variáveis de ambiente (contêm segredos: não envie ao Git)
 .env*
 
 # vercel

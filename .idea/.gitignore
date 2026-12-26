@@ -1,10 +1,10 @@
-# Default ignored files
+# Arquivos ignorados por padrão
 /shelf/
 /workspace.xml
-# Editor-based HTTP Client requests
+# Requisições do cliente HTTP do editor
 /httpRequests/
-# Ignored default folder with query files
+# Pasta padrão dos arquivos de consulta
 /queries/
-# Datasource local storage ignored files
+# Dados locais das fontes de dados
 /dataSources/
 /dataSources.local.xml

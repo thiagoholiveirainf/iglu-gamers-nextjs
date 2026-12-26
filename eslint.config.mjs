@@ -3,9 +3,9 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 
 const eslintConfig = defineConfig([
   ...nextVitals,
-  // Override default ignores of eslint-config-next.
+  // Substitui os arquivos ignorados por padrão pelo eslint-config-next.
   globalIgnores([
-    // Default ignores of eslint-config-next:
+    // Padrões do eslint-config-next:
     ".next/**",
     "out/**",
     "build/**",

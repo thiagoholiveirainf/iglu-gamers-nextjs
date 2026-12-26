@@ -1,10 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  /* config options here */
   cacheComponents: true,
   partialPrefetching: true,
-  // A API lê as notícias do disco para conferir se elas existem.
+  // A API e a home (refeita por ISR) leem as notícias do disco também em produção.
   outputFileTracingIncludes: {
+    "/": ["./content/noticias/**/*"],
     "/api/graphql": ["./content/noticias/**/*"],
   },
 };

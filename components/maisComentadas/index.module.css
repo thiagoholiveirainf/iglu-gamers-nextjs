@@ -1,0 +1,53 @@
+.container {
+    max-width: 1200px;
+    padding: 0 2em;
+    margin: 0 auto 5em;
+    font-family: "Open Sans", sans-serif;
+}
+
+.titulo {
+    font-size: 1.8em;
+    font-weight: 500;
+    margin-bottom: 1em;
+}
+
+.lista {
+    list-style: none;
+    padding: 0;
+}
+
+.lista li {
+    margin-bottom: 1em;
+}
+
+.link {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5em;
+    background-color: #fff;
+    border-left: 6px solid #0b7562;
+    padding: 1.2em 1.5em;
+    color: #191f63;
+    font-weight: bold;
+    line-height: 1.4;
+    text-decoration: none;
+}
+
+.link:hover {
+    text-decoration: underline;
+}
+
+.total {
+    flex-shrink: 0;
+    color: #0b7562;
+    font-size: 0.9em;
+}
+
+@media (max-width: 600px) {
+    .link {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4em;
+    }
+}
