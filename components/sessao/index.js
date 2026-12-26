@@ -1,77 +1,60 @@
 "use client";
 
-import { createContext, useContext, useEffect, useRef, useState } from "react";
-import {
-    createUserWithEmailAndPassword,
-    onIdTokenChanged,
-    signInWithEmailAndPassword,
-    signOut,
-    updateProfile,
-} from "firebase/auth";
+import { createContext, useContext } from "react";
+import { gql } from "@apollo/client";
+import { useQuery } from "@apollo/client/react";
+import { signInWithEmailAndPassword, signOut } from "firebase/auth";
+import { abrirSessao, criarConta, encerrarSessao } from "../../actions/sessao";
 import { getFirebaseAuth } from "../../lib/firebase";
+
+const EU = gql`
+    query Eu {
+        eu {
+            id
+            nome
+            email
+        }
+    }
+`;
 
 const SessaoContext = createContext(null);
 
-function paraUsuario(user) {
-    return user && {
-        id: user.uid,
-        nome: user.displayName || "Leitor",
-        email: user.email,
-    };
-}
-
 export default function SessaoProvider({ children }) {
-    const [sessao, setSessao] = useState({ usuario: null, carregando: true });
-    const cadastrando = useRef(false);
+    // Quem sabe da sessão é o servidor. ssr: false mantém as páginas estáticas:
+    // a pergunta só é feita no navegador.
+    const { data, loading, refetch } = useQuery(EU, { ssr: false });
 
-    useEffect(() => {
-        function atualizar(user) {
-            // A conta nasce sem nome; cadastrar() publica a sessão depois de gravá-lo.
-            if (!cadastrando.current) {
-                setSessao({ usuario: paraUsuario(user), carregando: false });
-            }
-        }
-
-        try {
-            return onIdTokenChanged(getFirebaseAuth(), atualizar);
-        } catch (erro) {
-            // Sem as variáveis do Firebase o site continua no ar, só que sem login.
-            console.error(erro);
-            atualizar(null);
-        }
-    }, []);
-
-    async function cadastrar({ nome, email, senha }) {
+    // Só cria o cookie: depois de entrar, recarregue a página para a sessão aparecer.
+    async function entrar({ email, senha }) {
         const auth = getFirebaseAuth();
-        cadastrando.current = true;
 
         try {
-            const { user } = await createUserWithEmailAndPassword(auth, email, senha);
-
-            // Aqui a conta já existe: uma falha ao gravar o nome não desfaz o cadastro.
-            try {
-                await updateProfile(user, { displayName: nome });
-                // O token foi emitido antes do nome; renova para que ele passe a incluí-lo.
-                await user.getIdToken(true);
-            } catch (erro) {
-                console.error(erro);
-            }
+            const { user } = await signInWithEmailAndPassword(auth, email, senha);
+            await abrirSessao(await user.getIdToken());
         } finally {
-            cadastrando.current = false;
-            setSessao({ usuario: paraUsuario(auth.currentUser), carregando: false });
+            // Daqui em diante vale o cookie; o Firebase não precisa lembrar de ninguém.
+            await signOut(auth);
         }
     }
 
-    async function entrar({ email, senha }) {
-        await signInWithEmailAndPassword(getFirebaseAuth(), email, senha);
+    // Devolve { campo: mensagem } quando o servidor recusa algum valor.
+    async function cadastrar(valores) {
+        const { erros } = await criarConta(valores);
+
+        if (Object.keys(erros).length > 0) {
+            return erros;
+        }
+
+        await entrar(valores);
     }
 
     async function sair() {
-        await signOut(getFirebaseAuth());
+        await encerrarSessao();
+        await refetch();
     }
 
     return (
-        <SessaoContext value={{ ...sessao, cadastrar, entrar, sair }}>
+        <SessaoContext value={{ usuario: data?.eu ?? null, carregando: loading, cadastrar, entrar, sair }}>
             {children}
         </SessaoContext>
     );

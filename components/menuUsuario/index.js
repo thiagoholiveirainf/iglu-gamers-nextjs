@@ -10,7 +10,7 @@ export default function MenuUsuario() {
     if (usuario) {
         return (
             <div className={styles.menu}>
-                <span className={styles.nome} title={usuario.nome}>Olá, {usuario.nome}</span>
+                <Link href="/perfil/" className={styles.nome} title="Ver meu perfil">Olá, {usuario.nome}</Link>
                 <button type="button" className={styles.item} onClick={sair}>
                     Sair
                 </button>

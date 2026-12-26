@@ -1,0 +1,31 @@
+.caixa {
+    max-width: 520px;
+    box-sizing: border-box;
+    background-color: #fff;
+    padding: 2em;
+}
+
+.dados {
+    font-family: "Roboto", sans-serif;
+    color: #191f63;
+    margin-bottom: 2em;
+}
+
+.dados dt {
+    font-family: "Open Sans", sans-serif;
+    font-size: 0.9em;
+    font-weight: bold;
+    margin-bottom: 0.4em;
+}
+
+.dados dd {
+    font-size: 1.1em;
+    margin: 0 0 1.2em;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 800px) {
+    .caixa {
+        padding: 1.5em;
+    }
+}

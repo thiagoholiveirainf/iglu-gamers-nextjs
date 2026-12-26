@@ -1,6 +1,7 @@
 import { Geist, Geist_Mono } from "next/font/google";
 import "../components/layout/reset.css";
 import gerarMetadata from "../components/seo";
+import Apollo from "../components/apollo";
 import SessaoProvider from "../components/sessao";
 
 const geistSans = Geist({
@@ -23,7 +24,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="pt-BR" className={`${geistSans.variable} ${geistMono.variable}`}>
       <body>
-        <SessaoProvider>{children}</SessaoProvider>
+        <Apollo>
+          <SessaoProvider>{children}</SessaoProvider>
+        </Apollo>
       </body>
     </html>
   );

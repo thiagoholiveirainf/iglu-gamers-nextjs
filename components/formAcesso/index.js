@@ -2,7 +2,7 @@
 
 import { Suspense, useId, useState } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useSessao } from "../sessao";
 import * as styles from "../formContato/index.module.css";
 import * as acessoStyles from "./index.module.css";
@@ -11,10 +11,7 @@ const FALHA_GENERICA = "Não foi possível concluir. Tente novamente em instante
 
 // Códigos do Firebase Auth. Com "campo", a mensagem aparece junto do campo.
 const ERROS_DO_FIREBASE = {
-    "auth/email-already-in-use": { campo: "email", mensagem: "Já existe uma conta com este e-mail." },
     "auth/invalid-email": { campo: "email", mensagem: "Informe um e-mail válido." },
-    "auth/weak-password": { campo: "senha", mensagem: "Escolha uma senha mais forte." },
-    "auth/password-does-not-meet-requirements": { campo: "senha", mensagem: "Escolha uma senha mais forte." },
     "auth/invalid-credential": { mensagem: "E-mail ou senha incorretos." },
     "auth/user-not-found": { mensagem: "E-mail ou senha incorretos." },
     "auth/wrong-password": { mensagem: "E-mail ou senha incorretos." },
@@ -22,14 +19,6 @@ const ERROS_DO_FIREBASE = {
     "auth/too-many-requests": { mensagem: "Muitas tentativas seguidas. Aguarde alguns minutos e tente novamente." },
     "auth/network-request-failed": { mensagem: "Sem conexão. Verifique sua internet e tente novamente." },
 };
-
-export function validarEmail(email) {
-    if (!email.trim()) {
-        return "Informe seu e-mail.";
-    }
-
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ? undefined : "Informe um e-mail válido.";
-}
 
 // Página de onde a pessoa veio, em ?voltar=. Só aceita endereços do próprio site.
 function getDestino() {
@@ -56,13 +45,13 @@ function LinkComVoltar({ href, children }) {
 }
 
 // campos: [{ nome, rotulo, ...atributos do input }]
-// validar: recebe os valores e devolve { campo: mensagem ou undefined }
+// validar: recebe os valores e devolve { campo: mensagem }, só com os campos errados
+// onEnviar: pode devolver o mesmo formato, com os erros encontrados pelo servidor
 // alternativa: { pergunta, href, rotulo } do link para o outro formulário
 export default function FormAcesso({ titulo, campos, validar, onEnviar, textoBotao, textoEnviando, alternativa }) {
     const valoresIniciais = Object.fromEntries(campos.map(({ nome }) => [nome, ""]));
 
     const { usuario, sair } = useSessao();
-    const router = useRouter();
     const idBase = useId();
     const [valores, setValores] = useState(valoresIniciais);
     const [erros, setErros] = useState({});
@@ -82,17 +71,25 @@ export default function FormAcesso({ titulo, campos, validar, onEnviar, textoBot
         setErros(novosErros);
         setFalha("");
 
-        if (Object.values(novosErros).some(Boolean)) {
+        if (Object.keys(novosErros).length > 0) {
             return;
         }
 
         setEnviando(true);
 
         try {
-            await onEnviar({ ...valores, email: valores.email.trim() });
-            // O Next.js preserva o estado da página ao navegar: não deixa a senha guardada.
+            const errosDoServidor = await onEnviar({ ...valores, email: valores.email.trim() });
+
+            if (errosDoServidor) {
+                setErros(errosDoServidor);
+                return;
+            }
+
+            // O navegador pode restaurar esta página no "voltar": não deixa a senha guardada.
             setValores(valoresIniciais);
-            router.push(getDestino());
+            // Recarrega tudo em vez de usar o router: ele guarda as páginas visitadas antes do login,
+            // inclusive o redirecionamento de /perfil para cá.
+            window.location.assign(getDestino());
         } catch (erro) {
             const { campo, mensagem } = ERROS_DO_FIREBASE[erro.code] ?? { mensagem: FALHA_GENERICA };
 

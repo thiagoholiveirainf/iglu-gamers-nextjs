@@ -2,22 +2,10 @@ rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
-
-    match /noticias/{noticiaId}/comentarios/{comentarioId} {
-      // Qualquer visitante pode ler.
-      allow read: if true;
-
-      // Só publica quem entrou, e sempre em seu próprio nome.
-      allow create: if request.auth != null
-        && request.resource.data.keys().hasOnly(['autorId', 'autorNome', 'texto', 'criadoEm'])
-        && request.resource.data.autorId == request.auth.uid
-        && request.resource.data.autorNome == request.auth.token.get('name', 'Leitor')
-        && request.resource.data.texto is string
-        && request.resource.data.texto.trim().size() > 0
-        && request.resource.data.texto.size() <= 1000
-        && request.resource.data.criadoEm == request.time;
-
-      // Editar e apagar ficam bloqueados: o que não é permitido aqui é negado.
+    // O navegador não acessa o banco direto. Quem lê e grava é o servidor, pelo Admin SDK,
+    // depois de conferir a sessão e validar os dados.
+    match /{documento=**} {
+      allow read, write: if false;
     }
   }
 }

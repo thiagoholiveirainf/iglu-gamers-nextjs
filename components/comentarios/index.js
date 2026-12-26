@@ -1,61 +1,103 @@
 "use client";
 
-import { useEffect, useId, useState } from "react";
+import { useId, useState } from "react";
 import Link from "next/link";
+import { CombinedGraphQLErrors, gql } from "@apollo/client";
+import { useMutation, useQuery } from "@apollo/client/react";
 import { useSessao } from "../sessao";
-import { buscarComentarios, MAX_COMENTARIO, publicarComentario } from "../../lib/comentarios";
+import { MAX_COMENTARIO, validarComentario } from "../../lib/validacao";
 import * as formStyles from "../formContato/index.module.css";
 import * as styles from "./index.module.css";
 
+const COMENTARIOS = gql`
+    query Comentarios($noticiaId: ID!, $quantidade: Int!) {
+        comentarios(noticiaId: $noticiaId, quantidade: $quantidade) {
+            temMais
+            comentarios {
+                id
+                autorNome
+                texto
+                criadoEm
+            }
+        }
+    }
+`;
+
+const PUBLICAR = gql`
+    mutation PublicarComentario($noticiaId: ID!, $texto: String!) {
+        publicarComentario(noticiaId: $noticiaId, texto: $texto) {
+            id
+        }
+    }
+`;
+
 const POR_VEZ = 20;
 
+const FALHA_GENERICA = "Não foi possível publicar seu comentário. Tente novamente em instantes.";
+
 const FORMATO_DATA = { dateStyle: "long", timeStyle: "short" };
+
+// Erros que a pessoa consegue resolver, a partir do código que a API devolve.
+function getMensagem(falha) {
+    const erro = CombinedGraphQLErrors.is(falha) ? falha.errors[0] : undefined;
+
+    switch (erro?.extensions?.code) {
+        case "UNAUTHENTICATED":
+            return "Sua sessão expirou. Entre novamente para comentar.";
+        case "BAD_USER_INPUT":
+            return erro.message;
+        default:
+            return FALHA_GENERICA;
+    }
+}
 
 // O Next.js mantém no DOM as páginas já visitadas: o id precisa ser único por notícia.
 function getAncora(noticiaId) {
     return `comentarios-${noticiaId}`;
 }
 
-function FormComentario({ noticiaId, usuario, onPublicar }) {
+function FormComentario({ noticiaId, usuario }) {
     const id = useId();
     const [texto, setTexto] = useState("");
     const [erro, setErro] = useState("");
-    const [status, setStatus] = useState("idle");
+    const [falha, setFalha] = useState("");
+    const [publicado, setPublicado] = useState(false);
+    const [publicar, { loading: enviando }] = useMutation(PUBLICAR, {
+        refetchQueries: [COMENTARIOS],
+    });
 
     function handleChange(event) {
         setTexto(event.target.value);
         setErro("");
-        setStatus("idle");
+        setFalha("");
+        setPublicado(false);
     }
 
     async function handleSubmit(event) {
         event.preventDefault();
 
-        if (!texto.trim()) {
-            setErro("Escreva seu comentário.");
+        const { texto: novoErro } = validarComentario({ texto });
+
+        if (novoErro) {
+            setErro(novoErro);
             return;
         }
 
-        setStatus("enviando");
+        setFalha("");
 
         try {
-            await publicarComentario(noticiaId, usuario, texto.trim());
+            await publicar({ variables: { noticiaId, texto: texto.trim() } });
             setTexto("");
-            setStatus("sucesso");
-            onPublicar();
-        } catch (falha) {
-            console.error(falha);
-            setStatus("falha");
+            setPublicado(true);
+        } catch (causa) {
+            console.error(causa);
+            setFalha(getMensagem(causa));
         }
     }
 
     return (
         <form className={`${formStyles.form} ${styles.caixa}`} onSubmit={handleSubmit} method="POST" noValidate>
-            {status === "falha" && (
-                <p className={formStyles.falha} role="alert">
-                    Não foi possível publicar seu comentário. Tente novamente em instantes.
-                </p>
-            )}
+            {falha && <p className={formStyles.falha} role="alert">{falha}</p>}
 
             <div className={formStyles.campo}>
                 <label htmlFor={id}>Comentar como {usuario.nome}</label>
@@ -66,7 +108,7 @@ function FormComentario({ noticiaId, usuario, onPublicar }) {
                     maxLength={MAX_COMENTARIO}
                     value={texto}
                     onChange={handleChange}
-                    readOnly={status === "enviando"}
+                    readOnly={enviando}
                     aria-invalid={Boolean(erro)}
                     aria-describedby={`${id}-${erro ? "erro" : "contador"}`}
                     className={erro ? formStyles.campoInvalido : undefined}
@@ -79,12 +121,12 @@ function FormComentario({ noticiaId, usuario, onPublicar }) {
                 </span>
             </div>
 
-            <button type="submit" className={formStyles.botao} disabled={status === "enviando"}>
-                {status === "enviando" ? "Publicando..." : "Publicar comentário"}
+            <button type="submit" className={formStyles.botao} disabled={enviando}>
+                {enviando ? "Publicando..." : "Publicar comentário"}
             </button>
 
             <p className={styles.publicado} role="status">
-                {status === "sucesso" && "Comentário publicado!"}
+                {publicado && "Comentário publicado!"}
             </p>
         </form>
     );
@@ -104,37 +146,15 @@ function ConviteParaEntrar({ noticiaId }) {
 export default function Comentarios({ noticiaId }) {
     const ancora = getAncora(noticiaId);
     const { usuario, carregando } = useSessao();
-    const [lista, setLista] = useState({ comentarios: [], temMais: false });
-    const [status, setStatus] = useState("carregando");
     const [quantidade, setQuantidade] = useState(POR_VEZ);
-    const [versao, setVersao] = useState(0);
+    const { data, previousData, loading, error, refetch } = useQuery(COMENTARIOS, {
+        variables: { noticiaId, quantidade },
+        fetchPolicy: "cache-and-network",
+        ssr: false,
+    });
 
-    // Mudar a versão busca a lista de novo.
-    function recarregar() {
-        setVersao((atual) => atual + 1);
-    }
-
-    useEffect(() => {
-        let ativo = true;
-
-        buscarComentarios(noticiaId, quantidade)
-            .then((resultado) => {
-                if (ativo) {
-                    setLista(resultado);
-                    setStatus("pronto");
-                }
-            })
-            .catch((erro) => {
-                console.error(erro);
-                if (ativo) {
-                    setStatus("falha");
-                }
-            });
-
-        return () => {
-            ativo = false;
-        };
-    }, [noticiaId, quantidade, versao]);
+    // Ao pedir mais comentários, os atuais continuam na tela até a resposta chegar.
+    const lista = (data ?? previousData)?.comentarios;
 
     return (
         <section id={ancora} className={styles.container} aria-labelledby={`${ancora}-titulo`}>
@@ -145,33 +165,32 @@ export default function Comentarios({ noticiaId }) {
                     key={usuario.id}
                     noticiaId={noticiaId}
                     usuario={usuario}
-                    onPublicar={recarregar}
                 />
             )}
             {!usuario && !carregando && <ConviteParaEntrar noticiaId={noticiaId}/>}
 
-            {status === "carregando" && <p className={styles.aviso}>Carregando comentários...</p>}
+            {loading && !lista && <p className={styles.aviso}>Carregando comentários...</p>}
 
-            {status === "falha" && (
+            {error && (
                 <p className={styles.aviso} role="alert">
                     Não foi possível carregar os comentários.{" "}
-                    <button type="button" className={styles.link} onClick={recarregar}>
+                    <button type="button" className={styles.link} onClick={() => refetch()}>
                         Tentar novamente
                     </button>
                 </p>
             )}
 
-            {status === "pronto" && lista.comentarios.length === 0 && (
+            {lista?.comentarios.length === 0 && (
                 <p className={styles.aviso}>Ninguém comentou ainda. Que tal começar a conversa?</p>
             )}
 
             <ul className={styles.lista}>
-                {lista.comentarios.map(({ id, autorNome, texto, criadoEm }) => (
+                {lista?.comentarios.map(({ id, autorNome, texto, criadoEm }) => (
                     <li key={id} className={styles.comentario}>
                         <p className={styles.cabecalho}>
                             <strong>{autorNome}</strong>
-                            <time dateTime={criadoEm.toISOString()}>
-                                {criadoEm.toLocaleString("pt-BR", FORMATO_DATA)}
+                            <time dateTime={criadoEm}>
+                                {new Date(criadoEm).toLocaleString("pt-BR", FORMATO_DATA)}
                             </time>
                         </p>
                         <p className={styles.texto}>{texto}</p>
@@ -179,7 +198,7 @@ export default function Comentarios({ noticiaId }) {
                 ))}
             </ul>
 
-            {lista.temMais && (
+            {lista?.temMais && (
                 <button
                     type="button"
                     className={formStyles.botao}

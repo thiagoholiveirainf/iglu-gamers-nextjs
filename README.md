@@ -20,6 +20,17 @@ You can start editing the page by modifying `app/page.js`. The page auto-updates
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Variáveis de ambiente
+
+No `.env.local` e na Vercel. As seis `NEXT_PUBLIC_FIREBASE_*` vêm da configuração do app Web no Firebase. As outras duas vêm do arquivo JSON gerado em **Configurações do projeto → Contas de serviço → Gerar nova chave privada**:
+
+```bash
+FIREBASE_CLIENT_EMAIL=   # client_email
+FIREBASE_PRIVATE_KEY=""  # private_key, entre aspas aqui e sem aspas na Vercel
+```
+
+Essas duas dão acesso total ao projeto Firebase: nunca as envie ao Git nem use o prefixo `NEXT_PUBLIC_`.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

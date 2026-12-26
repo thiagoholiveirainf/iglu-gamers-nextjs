@@ -1,19 +1,13 @@
 "use client";
 
-import FormAcesso, { validarEmail } from "../formAcesso";
+import FormAcesso from "../formAcesso";
 import { useSessao } from "../sessao";
+import { validarLogin } from "../../lib/validacao";
 
 const CAMPOS = [
     { nome: "email", rotulo: "E-mail", type: "email", autoComplete: "email" },
     { nome: "senha", rotulo: "Senha", type: "password", autoComplete: "current-password" },
 ];
-
-function validar({ email, senha }) {
-    return {
-        email: validarEmail(email),
-        senha: senha ? undefined : "Informe sua senha.",
-    };
-}
 
 export default function FormLogin() {
     const { entrar } = useSessao();
@@ -22,7 +16,7 @@ export default function FormLogin() {
         <FormAcesso
             titulo="Entrar"
             campos={CAMPOS}
-            validar={validar}
+            validar={validarLogin}
             onEnviar={entrar}
             textoBotao="Entrar"
             textoEnviando="Entrando..."
