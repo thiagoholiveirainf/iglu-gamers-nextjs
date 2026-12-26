@@ -20,6 +20,24 @@ Para começar a editar a página, altere o arquivo `app/page.js`. Ela é atualiz
 
 Este projeto usa o [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) para otimizar e carregar automaticamente a [Geist](https://vercel.com/font), uma família de fontes da Vercel.
 
+## Renderização
+
+O projeto usa o App Router, o modelo atual do Next.js, em que `getStaticProps` e `getServerSideProps` não existem. Os equivalentes são:
+
+| Tipo | No Pages Router | Neste projeto |
+|---|---|---|
+| SSG | `getStaticProps` e `getStaticPaths` | `app/noticia/[slug]/page.js`, com `generateStaticParams` |
+| SSR | `getServerSideProps` | `app/perfil/page.js`, que lê o cookie de sessão a cada acesso |
+| ISR | `getStaticProps` com `revalidate` | `app/page.js`, com `"use cache"` e `cacheLife({ revalidate: 60 })` em `lib/comentarios.js` |
+
+## Banco de dados
+
+O Firebase Authentication guarda as senhas e confere o login. O Firestore guarda o resto:
+
+- `usuarios/{id}`: nome, e-mail e data de criação da conta, salvos a cada login.
+- `noticias/{slug}/comentarios`: comentários de cada notícia.
+- `mensagens`: mensagens do formulário de contato.
+
 ## Variáveis de ambiente
 
 No `.env.local` e na Vercel. As seis `NEXT_PUBLIC_FIREBASE_*` vêm da configuração do app Web no Firebase. As outras duas vêm do arquivo JSON gerado em **Configurações do projeto → Contas de serviço → Gerar nova chave privada**:

@@ -1,4 +1,5 @@
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import Layout from "../../components/layout";
 import Header from "../../components/header";
 import Footer from "../../components/footer";
@@ -17,6 +18,9 @@ export const metadata = gerarMetadata({
 export const instant = false;
 
 export default async function PerfilPage() {
+    // Conferir a sessão depende da hora atual: isso só pode acontecer no acesso de verdade.
+    await connection();
+
     const usuario = await getContaLogada();
 
     if (!usuario) {
